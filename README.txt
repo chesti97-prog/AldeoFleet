@@ -1,22 +1,37 @@
-ALDEOFLEET 1.0 | Vehicle Control
-Aplicación web progresiva (PWA) estática, sin servidor de datos ni dependencias externas.
+ALDEOFLEET 1.1 | AutoMail
+=========================
+Actualización de la PWA 1.0. Conserva el nombre y versión de la base IndexedDB de registros y el generador PDF original. La cola AutoMail utiliza una base separada. No se envían automáticamente los registros antiguos. Puedes elegirlos desde Historial > AutoMail.
 
-INSTALACIÓN EN IPHONE (GRATIS)
-1. Descomprime el ZIP en el ordenador.
-2. Crea un repositorio nuevo en GitHub. Sube los archivos de la carpeta a la raíz del repositorio.
-3. En Settings > Pages, elige Deploy from a branch, rama main y /(root). Guarda y abre la URL HTTPS publicada.
-4. En iPhone, abre esa URL en Safari y usa Compartir > Añadir a pantalla de inicio.
-No se requiere App Store ni firma de desarrollador. El alojamiento público muestra el código, no tus registros; no subas copias ni PDFs al repositorio público.
+ANTES DE ACTUALIZAR
+1. En la instalación del iPhone que contiene tus registros, Historial > Copia JSON. Guarda esta copia fuera del navegador en almacenamiento autorizado. Contiene datos personales, fotos y firmas.
+2. En el repositorio GitHub AldeoFleet existente, sube TODOS los archivos de este ZIP descomprimido a la raíz, sustituyendo los anteriores. No crees otro repositorio ni cambies la URL. No subas tus PDFs, copias JSON ni el archivo de Apps Script (es un complemento para el editor de Google).
+3. Commit changes. Cuando Pages publique, cierra y vuelve a abrir la PWA y verifica que muestre 1.1. Si sigue en 1.0, recarga y vuelve a abrir; no borres los datos de Safari. Si faltan registros, revisa que estés usando la misma instalación y restaura la copia JSON si hace falta.
 
-USO
-- Nuevo registro: selecciona vehículo, identificación, motivo, estado de recogida; toma fotos opcionales ANTES de confirmar recogida. La confirmación registra la hora del dispositivo y bloquea los datos de recogida en la interfaz.
-- En devolución, añade cuatro fotos, estado y observaciones, confirma la hora y firma. Finaliza; se genera un PDF profesional en catalán. La app impide finalizar sin cuatro fotos, firma y observaciones.
-- Historial: reexporta PDFs y descarga una copia JSON. Guarda la copia en almacenamiento autorizado y seguro. Puedes restaurar copias sin duplicar registros con la misma referencia.
-- Tras primera carga por HTTPS, la PWA puede funcionar sin conexión. No hay sincronización automática ni copia remota. Safari y la PWA pueden mantener almacenes separados; usa siempre la misma instalación.
-- No se garantiza conservación permanente en el navegador. Si borras datos del sitio o pierdes el móvil, puedes perder registros. Guarda el PDF y la copia fuera de la app.
+CONFIGURACIÓN GOOGLE (una vez; puede ser más cómodo desde un ordenador)
+1. Accede a https://console.cloud.google.com/ con la MISMA cuenta Google que ejecuta AldeoFleet AutoMail en Apps Script. Crea un proyecto llamado AldeoFleet AutoMail Web. No se necesitan credenciales secretas en el código ni una clave de API para este flujo. No actives servicios de pago.
+2. Habilita Google Drive API: https://console.cloud.google.com/apis/library/drive.googleapis.com (elige tu nuevo proyecto).
+3. Google Auth Platform > Get started / Empezar: configura el nombre y los correos de soporte/contacto; si es una cuenta personal, utiliza audiencia externa y estado de prueba o el modo personal si está disponible. Si estás en modo de prueba, añade tu cuenta Google como usuario de prueba. En Data Access / Acceso a los datos añade https://www.googleapis.com/auth/drive.file. Si la organización bloquea la configuración, solicita autorización al administrador; no lo eludas.
+4. Clients / Clientes > Create client > Web application. Nombre: AldeoFleet Web. Orígenes JavaScript autorizados: https://chesti97-prog.github.io (sin /AldeoFleet/ ni barra final; si tu URL usa otro dominio, usa su origen real). No necesitas URI de redirección para el modelo de token por ventana emergente. Copia únicamente el ID de cliente terminado en .apps.googleusercontent.com, no el secreto.
+5. En la PWA 1.1 > AutoMail, pega el ID de cliente y escribe el correo de la cuenta Google que ejecuta Apps Script (no necesariamente el destinatario). Pulsa Guardar configuración y Conectar Google. Elige la cuenta correcta, autoriza el permiso de archivos. Si la ventana de Google no funciona en la PWA instalada, prueba Safari normal; recuerda que puede tener almacenamiento local distinto y evita borrar nada. Usa informes ficticios al probar.
+6. Pulsa Crear / recuperar carpeta privada. Se creará una carpeta nueva en Drive llamada AldeoFleet AutoMail - Pendientes. Copia su ID.
+7. Ve a https://script.google.com/ y abre tu proyecto AldeoFleet AutoMail EXISTENTE. Pulsa + junto a Archivos > Secuencia de comandos; nombre AutoMail11. Pega el complemento separado AldeoFleet_AutoMail_1.1_AppsScript.txt y cambia PEGA_AQUI_EL_ID_DE_LA_CARPETA por el ID copiado. NO borres el archivo original: el complemento utiliza DESTINATARIO y las propiedades PENDIENTES/ENVIADOS ya configuradas.
+8. Guarda y ejecuta vincularAldeoFleet11 una sola vez. Si solicita permisos, revisa y autoriza tu propio proyecto. Debe aparecer “AldeoFleet 1.1 vinculado”. El nuevo activador cada cinco minutos sustituye al anterior y procesa las dos carpetas pendientes. No se necesita Implementar ni hacer público Apps Script. Verifica en Activadores que exista un solo enviarInformes11 (y no el antiguo enviarInformes).
+9. Regresa a AldeoFleet, AutoMail. Marca la confirmación de vinculación y autorización, y activa la subida automática. Conecta Google de nuevo si es necesario. Genera un registro FICTICIO con fotos y firma, finalízalo y comprueba el historial y la cola. Puedes pulsar Sincronizar y comprobar; en Apps Script, ejecutar enviarInformes11 manualmente también permite hacer la primera prueba sin esperar el activador.
+10. Verifica que el PDF llegó a tu correo y a Enviados. Una nueva consulta de la cola debe indicar “Correo aceptado por el servidor de envío”. No equivale a garantía de entrega. Si falla, revisa Registro de ejecución de Apps Script y los avisos de AutoMail.
 
-ALCANCE
-Constancia personal de observaciones; no son actas oficiales, ni sustituyen protocolos municipales. Fecha/hora del dispositivo, hora peninsular en el PDF, sin certificación externa. La fecha de incorporación de foto no acredita fecha de captura. Las fotos se redimensionan a un máximo de 1800 píxeles y se convierten a JPEG; conserva originales aparte si son relevantes. Firma dibujada, no firma electrónica cualificada. El bloqueo es solo de la interfaz, no es un sistema inalterable. No se registra GPS ni se envían datos a terceros por la aplicación. Usa dispositivos y almacenamiento autorizados, evita fotografiar datos de terceros innecesarios. No incluye logotipos ni sellos institucionales.
+DÍA A DÍA
+- El PDF local se sigue generando al finalizar. Si AutoMail está activado, una entrada de la cola queda guardada y el navegador intenta subirlo automáticamente con sesión válida y conexión. Si no hay sesión o red, queda pendiente; vuelve a abrir la app y pulsa Conectar Google / Sincronizar. Se reintenta cada minuto mientras está abierta y hay sesión válida, y al recuperar conexión. No se garantiza ejecución de la PWA en segundo plano. Google exige una acción del usuario para renovar el token.
+- Google Apps Script envía de forma autónoma una vez que el PDF ya está en Drive. No requiere que el iPhone esté abierto. El intervalo de cinco minutos es aproximado y depende de los servicios Google. Se respeta un máximo de 18 MB por PDF y la cuota de correo.
+- El identificador de archivo se guarda antes de subir y se reutiliza al reintentar. Se busca la referencia previamente creada para evitar duplicados. El script marca la aceptación de MailApp antes de mover el PDF; si se interrumpe justo entre enviar y registrar la marca podría reenviar. No existe garantía absoluta de ausencia de duplicados ni entrega.
+- Desconectar cierra el token local; no detiene los envíos ya en Google. Para detenerlos, desactiva el activador desde Apps Script. La cola no permite eliminar el registro local mientras una subida siga pendiente. Exporta el PDF o resuelve el error y vuelve a sincronizar. El JSON original respalda registros y fotos, no la cola ni credenciales; tras restaurarlo, puedes solicitar una copia manual y se consulta por referencia para evitar volver a subir un PDF existente de la misma cuenta/proyecto.
+- El PDF manual y la copia JSON siguen disponibles. Para un respaldo remoto de todo el historial, exporta la copia JSON y guárdala manualmente en un destino autorizado. Esta versión automatiza PDFs, no el respaldo integral de la base de datos.
 
-PRUEBA LOCAL EN WINDOWS
-Con Python instalado: abre terminal en la carpeta y ejecuta python -m http.server 8000. Abre http://localhost:8000. Para uso en iPhone, emplea HTTPS.
+PRIVACIDAD Y LÍMITES
+- OAuth usa drive.file, que limita el permiso a archivos creados/abiertos/autorizados para la app. El cliente OAuth es un identificador público, no una contraseña; el token solo se mantiene en RAM. La biblioteca de identidad de Google se carga desde accounts.google.com al configurar la conexión. Google Drive y Apps Script reciben documentos solo tras autorizar y activar la función o pedir una copia manual.
+- GitHub Pages es un alojamiento público; no subas documentos ni secretos. Todos los sitios bajo el mismo origen github.io de tu cuenta pueden compartir almacenamiento y el origen OAuth, por lo que para datos laborales es preferible un origen exclusivo administrado/autorizado. No uses cuentas personales ni servicios externos con documentos municipales reales sin autorización del Ayuntamiento. No equivale a un registro oficial o un sistema inalterable. Firma dibujada, fecha del dispositivo, fotos redimensionadas; conserva originales si son necesarios.
+- No se ha conectado este paquete a tu cuenta real. OAuth, permisos, entrega de correo y comportamiento en iPhone deben comprobarse con una prueba ficticia. Si la organización restringe OAuth o Drive, usa el procedimiento oficial y no publiques un endpoint anónimo.
+
+DOCUMENTACIÓN OFICIAL
+https://developers.google.com/workspace/drive/api/quickstart/js
+https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+https://developers.google.com/identity/oauth2/web/guides/use-token-model
